@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelDesk — Gestão de Pacotes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F0;--bg2:#EDEAE3;--border:#D5D0C6;--text:#1A1916;--text2:#6B6760;--text3:#9A968F;--accent:#2454A4;--accent-bg:#EBF0FA;--green:#2A7A4F;--green-bg:#E8F5EE;--amber:#8A4F0A;--amber-bg:#FBF0E0;--red:#A02020;--red-bg:#FAEBEB;--comm:#1A6B4A;--comm-bg:#E4F4EC;--r:8px;--rl:12px;--sh:0 1px 3px rgba(0,0,0,.08);--shm:0 4px 12px rgba(0,0,0,.10);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+#lov{position:fixed;inset:0;background:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s;}
+#lov.hide{opacity:0;pointer-events:none;}
+.ll{font-size:28px;font-weight:700;color:#fff;margin-bottom:6px;}
+.ls{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:24px;}
+.lsp{width:26px;height:26px;border:2.5px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;}
+.lm{font-size:11px;color:rgba(255,255,255,.3);margin-top:12px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+#tc{position:fixed;top:18px;right:18px;z-index:9998;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.ti{padding:10px 16px;border-radius:var(--r);font-size:13px;font-weight:600;box-shadow:var(--shm);animation:si .25s ease;max-width:340px;}
+.ts{background:var(--green-bg);color:var(--green);border:1px solid #B6DEC9;}
+.te{background:var(--red-bg);color:var(--red);border:1px solid #F0BEBE;}
+.ti2{background:var(--accent-bg);color:var(--accent);border:1px solid #B0C8EE;}
+@keyframes si{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+.shell{display:flex;min-height:100vh;}
+.sb{width:220px;background:var(--text);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:50;}
+.sbl{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sblt{font-size:15px;font-weight:700;}
+.sbls{font-size:11px;color:rgba(255,255,255,.4);margin-top:3px;}
+.sbn{padding:10px 0;flex:1;}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:13px;color:rgba(255,255,255,.6);cursor:pointer;border-left:2px solid transparent;transition:all .15s;position:relative;user-select:none;}
+.ni:hover{color:#fff;background:rgba(255,255,255,.06);}
+.ni.active{color:#fff;background:rgba(255,255,255,.10);border-left-color:#fff;}
+.ni .ic{width:17px;text-align:center;flex-shrink:0;}
+.nbg{position:absolute;right:12px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:99px;display:none;}
+.sbf{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:rgba(255,255,255,.2);}
+.mn{margin-left:220px;flex:1;}
+.tb{background:#fff;border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;}
+.tbt{font-size:15px;font-weight:700;}
+.tbr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;}
+.sd.sy{background:var(--amber);animation:bk 1s infinite;}
+.sd.of{background:var(--red);}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:.3}}
+.ct{padding:26px;}
+.sec{display:none;}.sec.active{display:block;}
+.mts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px;margin-bottom:22px;}
+.mt{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:15px 17px;box-shadow:var(--sh);}
+.mtl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;font-weight:700;}
+.mtv{font-size:20px;font-weight:700;letter-spacing:-.03em;}
+.mts2{font-size:11px;color:var(--text3);margin-top:2px;}
+.cd{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:18px;margin-bottom:18px;box-shadow:var(--sh);}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:12px;}
+.fg2{display:flex;flex-direction:column;gap:4px;}
+.fg2.full{grid-column:1/-1;}
+.fg2 label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;}
+.fg2 input,.fg2 select,.fg2 textarea{font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 10px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg);color:var(--text);width:100%;}
+.fg2 input:focus,.fg2 select:focus,.fg2 textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,84,164,.09);}
+.fg2 textarea{resize:vertical;min-height:55px;}
+.mn2{font-family:'DM Mono',monospace!important;letter-spacing:.06em;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.pcl{display:grid;grid-template-columns:48px 1fr 1fr 1fr 32px;gap:5px;margin-bottom:5px;}
+.pcll{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;}
+.pr{display:grid;grid-template-columns:48px 1fr 1fr 1fr 32px;gap:5px;align-items:center;margin-bottom:5px;}
+.pn{font-size:11px;font-weight:700;color:var(--text3);}
+.pi{font-family:'DM Sans',sans-serif;font-size:12px;padding:7px 9px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg);color:var(--text);width:100%;}
+.pi:focus{outline:none;border-color:var(--accent);}
+.prm{background:none;border:none;color:var(--text3);cursor:pointer;font-size:17px;padding:3px;border-radius:var(--r);}
+.prm:hover{color:var(--red);background:var(--red-bg);}
+.bap{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--accent);background:none;border:1px dashed var(--accent);padding:6px 13px;border-radius:var(--r);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.bap:hover{background:var(--accent-bg);}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:var(--r);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:600;border:none;transition:all .15s;white-space:nowrap;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.bp{background:var(--text);color:#fff;}.bp:hover:not(:disabled){opacity:.85;}
+.bs{background:#fff;color:var(--text);border:1px solid var(--border);}.bs:hover:not(:disabled){background:var(--bg2);}
+.ba{background:var(--accent);color:#fff;}
+.bd{background:#fff;color:var(--red);border:1px solid var(--red);}.bd:hover:not(:disabled){background:var(--red-bg);}
+.be{background:#fff;color:var(--accent);border:1px solid var(--accent);}.be:hover:not(:disabled){background:var(--accent-bg);}
+.bw{background:#fff;color:var(--amber);border:1px solid var(--amber);}.bw:hover:not(:disabled){background:var(--amber-bg);}
+.bsm{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent);}
+.sm{padding:4px 9px!important;font-size:12px!important;}
+.bg{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;white-space:nowrap;}
+.bgn{background:var(--green-bg);color:var(--green);}
+.bga{background:var(--amber-bg);color:var(--amber);}
+.bgr{background:var(--red-bg);color:var(--red);}
+.bgb{background:var(--accent-bg);color:var(--accent);}
+.bgg{background:var(--bg2);color:var(--text2);}
+.bgc{background:var(--comm-bg);color:var(--comm);font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700;}
+.cd2{font-size:10px;color:var(--comm);margin-top:2px;}
+.tw{overflow-x:auto;border-radius:var(--rl);border:1px solid var(--border);background:#fff;box-shadow:var(--sh);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:9px 11px;font-size:10px;font-weight:700;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.06em;background:var(--bg);white-space:nowrap;}
+td{padding:10px 11px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg);}
+.acs{display:flex;gap:4px;flex-wrap:wrap;}
+.emp{text-align:center;padding:36px;color:var(--text3);font-size:13px;}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.st{font-size:14px;font-weight:700;}
+.fb{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+.fb input,.fb select{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 10px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--text);}
+.dv{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px;margin-top:5px;}
+.ei{border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;background:var(--bg);}
+.ei.av{border-color:var(--accent);background:var(--accent-bg);}
+.eh{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.el{font-size:12px;font-weight:700;}
+.ec{width:14px;height:14px;cursor:pointer;accent-color:var(--accent);}
+.ein{font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 8px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--text);width:100%;margin-top:4px;}
+.er{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;}
+.erl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-top:7px;margin-bottom:1px;}
+.ets{display:flex;flex-wrap:wrap;gap:3px;}
+.et{font-size:10px;padding:2px 6px;border-radius:99px;font-weight:700;}
+.etr{background:#EEEDFE;color:#3C3489;}
+.eps{background:var(--green-bg);color:var(--green);}
+.ees{background:#E1F5EE;color:#0F6E56;}
+.esg{background:var(--amber-bg);color:var(--amber);}
+.cr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-bottom:13px;}
+.cp{background:var(--comm-bg);border:1px solid #B6DEC9;border-radius:var(--r);padding:9px 13px;display:flex;flex-direction:column;gap:2px;}
+.cp .cl{font-size:10px;font-weight:700;color:var(--comm);text-transform:uppercase;letter-spacing:.06em;}
+.cp .cv{font-size:17px;font-weight:700;color:var(--comm);}
+.cp .cp2{font-size:11px;color:var(--comm);opacity:.75;}
+.eb{background:var(--accent-bg);border:1px solid #B0C8EE;border-radius:var(--r);padding:9px 13px;font-size:12px;color:var(--accent);margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;}
+.ac{border-left:3px solid;border-radius:var(--r);padding:11px 13px;margin-bottom:9px;background:#fff;border:1px solid var(--border);border-left-width:3px;}
+.ac.atraso{border-left-color:var(--amber);}
+.ac.cancelamento{border-left-color:var(--red);}
+.ac.portao{border-left-color:var(--accent);}
+.ac.antecipacao{border-left-color:var(--green);}
+.pd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:5px;animation:bk 1.6s infinite;}
+.lz{font-family:DM Mono,monospace;font-size:12px;font-weight:500;color:var(--accent);letter-spacing:.08em;}
+.tv{display:inline-flex;align-items:center;gap:3px;background:var(--accent-bg);color:var(--accent);font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:11px;}
+.cc{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:15px;display:flex;align-items:flex-start;gap:13px;box-shadow:var(--sh);}
+.ca{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;}
+.ci{flex:1;}
+.cn{font-size:13px;font-weight:700;}
+.cm{font-size:11px;color:var(--text3);display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px);}
+.md{background:#fff;border-radius:var(--rl);padding:22px;width:min(560px,95vw);max-height:88vh;overflow-y:auto;box-shadow:var(--shm);}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.xb{background:none;border:none;font-size:21px;cursor:pointer;color:var(--text3);}
+.ft{background:var(--comm-bg);border:1px solid #B6DEC9;border-radius:var(--rl);padding:15px 18px;margin-bottom:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;}
+.fi .fl{font-size:10px;font-weight:700;color:var(--comm);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+.fi .fv{font-size:17px;font-weight:700;color:var(--comm);}
+.fi .fs2{font-size:11px;color:var(--comm);opacity:.65;}
+.yt{display:flex;gap:4px;margin-bottom:18px;flex-wrap:wrap;}
+.yta{padding:5px 15px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--text2);}
+.yta.active{background:var(--text);color:#fff;border-color:var(--text);}
+.aib{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;font-size:13px;line-height:1.65;white-space:pre-wrap;margin-top:9px;}
+.tag-alerta{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap;margin-left:5px;}
+.tag-proximo{background:#FFEBEB;color:#A02020;border:1px solid #F0BEBE;animation:pisca 1.5s infinite;}
+.tag-viagem{background:#E8F5EE;color:#2A7A4F;border:1px solid #B6DEC9;}
+@keyframes pisca{0%,100%{opacity:1}50%{opacity:.5}}
+.seg-row{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;position:relative;}
+.seg-row .seg-num{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
+.seg-remove{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:var(--r);}
+.seg-remove:hover{color:var(--red);background:var(--red-bg);}
+.seg-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.seg-grid2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:6px;}
+.seg-lbl{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+.seg-input{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--text);width:100%;}
+.seg-input:focus{outline:none;border-color:var(--accent);}
+.seg-badge{display:inline-flex;align-items:center;gap:4px;background:var(--accent-bg);color:var(--accent);font-size:10px;padding:2px 8px;border-radius:99px;font-weight:700;margin-right:4px;margin-bottom:2px;}
+@media(max-width:768px){
+  .sb{width:100%;height:auto;position:relative;}.sbn{display:flex;flex-direction:row;padding:7px;overflow-x:auto;}
+  .ni{white-space:nowrap;border-left:none;border-bottom:2px solid transparent;padding:7px 13px;}
+  .ni.active{border-left-color:transparent;border-bottom-color:#fff;}.mn{margin-left:0;}
+  .fg,.cr{grid-template-columns:1fr;}
+  .pr,.pcl{grid-template-columns:40px 1fr 30px;}
+  .pcl>:nth-child(3),.pcl>:nth-child(4),.pr>:nth-child(4),.pr>:nth-child(5){display:none;}
+  .ct{padding:14px;}.cg{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="lov"><div class="ll">&#9992; TravelDesk</div><div class="ls">Gestão de pacotes de viagens</div><div class="lsp"></div><div class="lm" id="lm">Carregando...</div></div>
+<div id="tc"></div>
+<div class="shell">
+<aside class="sb">
+  <div class="sbl"><div class="sblt">&#9992; TravelDesk</div><div class="sbls">Gestão de pacotes</div></div>
+  <nav class="sbn">
+    <div class="ni active" onclick="showSec('dashboard')"><span class="ic">&#9632;</span> Painel</div>
+    <div class="ni" id="nav-novo" onclick="novoForm()"><span class="ic">&#43;</span> Novo pacote</div>
+    <div class="ni" onclick="showSec('pacotes')"><span class="ic">&#9776;</span> Pacotes</div>
+    <div class="ni" onclick="showSec('clientes')"><span class="ic">&#128100;</span> Clientes</div>
+    <div class="ni" onclick="showSec('alertas')"><span class="ic">&#9888;</span> Alertas<span class="nbg" id="abg">0</span></div>
+    <div class="ni" onclick="showSec('faturamento')"><span class="ic">$</span> Faturamento</div>
+  </nav>
+  <div class="sbf" style="padding:0;border-top:1px solid rgba(255,255,255,.1);"><div class="ni" onclick="abrirConfiguracaoAPI()" style="border-top:none;"><span class="ic">&#9881;</span> Config. API voos</div><div style="padding:10px 18px;font-size:11px;color:rgba(255,255,255,.2);">v4.1 &#183; Firebase &#183; 2026</div></div>
+</aside>
+<div class="mn">
+  <div class="tb"><span class="tbt" id="tbt">Painel</span><div class="tbr"><span class="sd" id="sdd"></span><span id="smsg">Conectando...</span><span style="margin-left:7px;" id="tdate"></span></div></div>
+  <div class="ct">
+    <div class="sec active" id="sec-dashboard">
+      <div class="mts" id="mgrid"></div><div id="adest"></div>
+      <div class="sh"><span class="st">Próximas partidas</span><button class="btn bs sm" onclick="showSec('pacotes')">Ver todos</button></div>
+      <div class="tw" id="rtable"><div class="emp">Carregando...</div></div>
+    </div>
+    <div class="sec" id="sec-novo">
+      <div class="cd">
+        <div class="sh" style="margin-bottom:13px;"><span class="st" id="ftit">Cadastrar novo pacote</span></div>
+        <div id="ebanner" class="eb" style="display:none;">&#9999;&#65039; Editando: <strong id="enome"></strong><button class="btn bs sm" onclick="cancelEdit()">Cancelar</button></div>
+        <div class="fg">
+          <div class="fg2"><label>Destino</label><input type="text" id="f-destino" placeholder="Ex: Lisboa, Portugal"></div>
+          <div class="fg2"><label>Tipo de pacote</label><select id="f-tipo" onchange="toggleVoo()"><option>Aéreo + hotel</option><option>Aéreo + hotel + cruzeiro</option><option>Somente aéreo</option><option>Somente hotel</option><option>Cruzeiro</option><option>Terrestre</option><option>Personalizado</option></select></div>
+          <div class="fg2"><label>Data de partida</label><input type="date" id="f-partida"></div>
+          <div class="fg2"><label>Data de retorno</label><input type="date" id="f-retorno"></div>
+          <div class="fg2"><label>Valor total (R$)</label><input type="number" id="f-valor" min="0" step="0.01" placeholder="0,00" oninput="calcComm()"></div>
+          <div class="fg2"><label>Status</label><select id="f-status"><option>Confirmado</option><option>Pendente</option><option>Cancelado</option><option>Em andamento</option></select></div>
+          <div class="fg2"><label>Pagamento</label><select id="f-pag"><option>Cartão de crédito</option><option>Débito</option><option>PIX</option><option>Boleto</option><option>Transferência</option></select></div>
+          <div class="fg2"><label>Agente responsável</label><input type="text" id="f-agente" placeholder="Ex: Ana Lima"></div>
+        </div>
+        <div class="dv"></div>
+        <div class="ph"><span style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;">&#128101; Passageiros</span><button type="button" class="bap" onclick="addPax()">&#43; Adicionar passageiro</button></div>
+        <div class="pcl"><span class="pcll">#</span><span class="pcll">Nome completo</span><span class="pcll">CPF/Passaporte</span><span class="pcll">Nascimento</span><span></span></div>
+        <div id="paxlist"></div>
+        <div class="dv"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:11px;"><span class="bgc">&#128176; Comissão do pacote</span></div>
+        <div class="cr">
+          <div class="fg2"><label>Percentual (%)</label><input type="number" id="f-cpct" min="0" max="100" step="0.1" placeholder="Ex: 10" oninput="calcComm()"></div>
+          <div class="fg2"><label>Valor R$ (ou fixe aqui)</label><input type="number" id="f-cval" min="0" step="0.01" placeholder="Calculado automaticamente" oninput="calcCommR()"></div>
+          <div class="cp"><span class="cl">Comissão calculada</span><span class="cv" id="cpv">R$ —</span><span class="cp2" id="cpp"></span></div>
+        </div>
+        <div id="voofields">
+          <div class="dv"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
+            <span class="tv">&#9992; Segmentos de voo</span>
+            <button type="button" class="bap" onclick="addSegmento()" style="font-size:11px;padding:4px 10px;">&#43; Adicionar segmento</button>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">Adicione cada trecho do voo separadamente (ex: FLN→LIS, LIS→CDG)</div>
+          <div id="segmentos-list"></div>
+        </div>
+        <div id="cruzeiro-fields" style="display:none;">
+          <div class="dv"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:11px;">
+            <span class="tv" style="background:var(--amber-bg);color:var(--amber);">&#9875; Informações do cruzeiro</span>
+          </div>
+          <div class="fg">
+            <div class="fg2"><label>Nome do navio</label><input type="text" id="f-navio" placeholder="Ex: MSC Grandiosa"></div>
+            <div class="fg2"><label>Cia marítima</label><input type="text" id="f-cia-maritima" placeholder="Ex: MSC, Costa, Royal Caribbean"></div>
+            <div class="fg2"><label>Valor do cruzeiro (R$)</label><input type="number" id="f-valor-cruzeiro" min="0" step="0.01" placeholder="0,00" oninput="calcTotalComCruzeiro()"></div>
+            <div class="fg2"><label>Embarque</label><input type="date" id="f-cruzeiro-embarque"></div>
+            <div class="fg2"><label>Comissão cruzeiro (R$)</label><input type="number" id="f-comm-cruzeiro" min="0" step="0.01" placeholder="0,00" oninput="calcExtrasTotal()"></div>
+          </div>
+        </div>
+        <div class="dv"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:11px;"><span class="bg bgg" style="font-size:11px;padding:3px 9px;">+ Serviços extras</span></div>
+        <div class="eg">
+          <div class="ei" id="ex-transfer-box"><div class="eh"><span class="el">&#128662; Transfer</span><input type="checkbox" class="ec" id="ex-transfer" onchange="toggleEx('transfer')"></div><div id="ex-transfer-f" style="display:none;"><input type="text" class="ein" id="ex-transfer-tipo" placeholder="in/out/ambos"><input type="text" class="ein" id="ex-transfer-obs" placeholder="Observação"><span class="erl">Financeiro</span><div class="er"><input type="number" class="ein" id="ex-transfer-valor" placeholder="Valor R$" style="margin-top:0" oninput="calcExtrasTotal()"><input type="number" class="ein" id="ex-transfer-comm" placeholder="Comissão R$" style="margin-top:0" oninput="calcExtrasTotal()"></div></div></div>
+          <div class="ei" id="ex-passeio-box"><div class="eh"><span class="el">&#128506; Passeio</span><input type="checkbox" class="ec" id="ex-passeio" onchange="toggleEx('passeio')"></div><div id="ex-passeio-f" style="display:none;"><input type="text" class="ein" id="ex-passeio-nome" placeholder="Nome do passeio"><input type="text" class="ein" id="ex-passeio-data" placeholder="Data"><span class="erl">Financeiro</span><div class="er"><input type="number" class="ein" id="ex-passeio-valor" placeholder="Valor R$" style="margin-top:0" oninput="calcExtrasTotal()"><input type="number" class="ein" id="ex-passeio-comm" placeholder="Comissão R$" style="margin-top:0" oninput="calcExtrasTotal()"></div></div></div>
+          <div class="ei" id="ex-esim-box"><div class="eh"><span class="el">&#128241; eSIM</span><input type="checkbox" class="ec" id="ex-esim" onchange="toggleEx('esim')"></div><div id="ex-esim-f" style="display:none;"><input type="text" class="ein" id="ex-esim-plano" placeholder="Plano/operadora"><input type="text" class="ein" id="ex-esim-val2" placeholder="Validade (dias)"><span class="erl">Financeiro</span><div class="er"><input type="number" class="ein" id="ex-esim-valor" placeholder="Valor R$" style="margin-top:0" oninput="calcExtrasTotal()"><input type="number" class="ein" id="ex-esim-comm" placeholder="Comissão R$" style="margin-top:0" oninput="calcExtrasTotal()"></div></div></div>
+          <div class="ei" id="ex-seguro-box"><div class="eh"><span class="el">&#128737; Seguro</span><input type="checkbox" class="ec" id="ex-seguro" onchange="toggleEx('seguro')"></div><div id="ex-seguro-f" style="display:none;"><input type="text" class="ein" id="ex-seguro-seg" placeholder="Seguradora"><input type="text" class="ein" id="ex-seguro-ap" placeholder="Nº apólice"><span class="erl">Financeiro</span><div class="er"><input type="number" class="ein" id="ex-seguro-valor" placeholder="Valor R$" style="margin-top:0" oninput="calcExtrasTotal()"><input type="number" class="ein" id="ex-seguro-comm" placeholder="Comissão R$" style="margin-top:0" oninput="calcExtrasTotal()"></div></div></div>
+        </div>
+        
+<div id="extras-resumo" style="display:none;background:var(--comm-bg);border:1px solid #B6DEC9;border-radius:var(--r);padding:10px 14px;margin-top:10px;">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+    <div><div style="font-size:10px;font-weight:700;color:var(--comm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Valor extras</div><div style="font-size:16px;font-weight:700;color:var(--comm);" id="extras-total-valor">R$ 0,00</div></div>
+    <div><div style="font-size:10px;font-weight:700;color:var(--comm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Comissão extras</div><div style="font-size:16px;font-weight:700;color:var(--comm);" id="extras-total-comm">R$ 0,00</div></div>
+    <div><div style="font-size:10px;font-weight:700;color:var(--comm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Total geral</div><div style="font-size:16px;font-weight:700;color:var(--text);" id="extras-total-geral">R$ 0,00</div></div>
+  </div>
+</div>
+<div class="fg" style="margin-top:13px;"><div class="fg2 full"><label>Observações</label><textarea id="f-obs" placeholder="Informações adicionais..."></textarea></div></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:3px;"><button class="btn bp" id="bsalvar" onclick="salvar()">Salvar pacote</button><button class="btn bs" onclick="limpar()">Limpar</button></div>
+      </div>
+    </div>
+    <div class="sec" id="sec-pacotes">
+      <div class="fb"><input type="text" id="busca" placeholder="Buscar passageiro ou destino..." oninput="renderPac()" style="flex:1;min-width:140px;"><select id="fst" onchange="renderPac()"><option value="">Todos os status</option><option>Confirmado</option><option>Pendente</option><option>Cancelado</option><option>Em andamento</option></select><select id="ftp" onchange="renderPac()"><option value="">Todos os tipos</option><option>Aéreo + hotel</option><option>Aéreo + hotel + cruzeiro</option><option>Somente aéreo</option><option>Somente hotel</option><option>Cruzeiro</option><option>Terrestre</option><option>Personalizado</option></select></div>
+      <div class="tw" id="ptable"><div class="emp">Carregando...</div></div>
+    </div>
+    <div class="sec" id="sec-clientes">
+      <div class="sh"><span class="st">Clientes cadastrados</span><div style="display:flex;gap:7px;align-items:center;"><input type="text" id="buscacli" placeholder="Buscar..." oninput="renderCli()" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 10px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--text);"><span id="tcli" class="bg bgg">0 clientes</span></div></div>
+      <div class="cg" id="cgrid"><div class="emp">Carregando...</div></div>
+    </div>
+    <div class="sec" id="sec-alertas">
+      <div class="mts" id="amts"></div>
+      <div class="sh"><span class="st">Voos monitorados</span><div style="display:flex;gap:7px;"><button class="btn bsm sm" onclick="simAlert()">&#9889; Simular</button><button class="btn bs sm" onclick="markAllRead()">Marcar todos lidos</button></div></div>
+      <div class="tw" id="vmonit" style="margin-bottom:18px;"></div>
+      <div class="dv"></div>
+      <div class="sh"><span class="st">Histórico de alertas</span></div><div id="alist"></div>
+      <div class="dv"></div>
+      <div class="sh"><span class="st">Registrar mudança manual</span></div>
+      <div class="cd">
+        <div class="fg"><div class="fg2"><label>Pacote</label><select id="apac" onchange="fillVoo()"><option value="">Selecionar...</option></select></div><div class="fg2"><label>Voo afetado</label><input type="text" class="mn2" id="avoo" placeholder="LA3045" style="text-transform:uppercase"></div><div class="fg2"><label>Tipo de alteração</label><select id="atipo"><option value="atraso">Atraso</option><option value="cancelamento">Cancelamento</option><option value="portao">Portão/terminal</option><option value="antecipacao">Antecipação</option></select></div><div class="fg2"><label>Novo horário/portão</label><input type="text" id="adet" placeholder="Ex: 14h30"></div><div class="fg2 full"><label>Observação</label><input type="text" id="aobs" placeholder="Detalhes..."></div></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;"><button class="btn bp" onclick="regAlert()">Registrar alerta</button><button class="btn ba" onclick="iaAnalise()">&#10022; Analisar com IA</button></div>
+        <div id="iaout" style="display:none;margin-top:11px;"><div style="font-size:10px;font-weight:700;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em;">Análise — IA</div><div id="iatxt" class="aib"></div></div>
+      </div>
+    </div>
+    <div class="sec" id="sec-faturamento">
+      <div class="sh" style="margin-bottom:11px;"><span class="st">Faturamento</span></div>
+      <div class="yt" id="ytabs"></div>
+      <div class="mts" id="fmts"></div>
+      <div class="ft" id="fcomm"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+        <div class="cd" style="margin-bottom:0;"><div class="st" style="font-size:13px;margin-bottom:11px;">Por tipo</div><div style="position:relative;height:195px;"><canvas id="tchart"></canvas></div></div>
+        <div class="cd" style="margin-bottom:0;"><div class="st" style="font-size:13px;margin-bottom:11px;">Por status</div><div style="position:relative;height:195px;"><canvas id="schart"></canvas></div></div>
+      </div>
+      <div class="dv"></div>
+      <div class="sh"><span class="st">Detalhamento financeiro</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <select id="ffst" onchange="renderFat()" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 10px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--text);"><option value="">Todos os status</option><option>Confirmado</option><option>Pendente</option><option>Em andamento</option><option>Cancelado</option></select>
+          <select id="ffag" onchange="renderFat()" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 10px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--text);"><option value="">Todos os agentes</option></select>
+        </div>
+      </div>
+      <div class="tw" id="ftable"></div>
+    </div>
+  </div>
+</div>
+</div>
+<div id="modal" class="mo" style="display:none;" onclick="if(event.target===this)closeModal()"><div class="md"><div class="mh"><span class="st" id="mtit"></span><button class="xb" onclick="closeModal()">&#215;</button></div><div id="mcont"></div></div></div>
+
+<script>
+function setupCiaAutocomplete(inputId){
+  try{
+    var input=document.getElementById(inputId);
+    if(!input||input._ciaAC)return;
+    input._ciaAC=true;
+    var dd=document.createElement('div');
+    dd.style.cssText='position:absolute;background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shm);z-index:999;width:100%;max-height:200px;overflow-y:auto;display:none;';
+    input.parentNode.style.position='relative';
+    input.parentNode.appendChild(dd);
+    input.addEventListener('input',function(){
+      var val=input.value.toLowerCase().trim();
+      if(!val){dd.style.display='none';return;}
+      var matches=CIAS_DB.filter(function(c){
+        return c.iata.toLowerCase().startsWith(val)||c.nome.toLowerCase().indexOf(val)>=0;
+      }).slice(0,8);
+      if(!matches.length){dd.style.display='none';return;}
+      dd.innerHTML='';
+      matches.forEach(function(c){
+        var item=document.createElement('div');
+        item.style.cssText='padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;';
+        item.innerHTML='<span style="font-family:DM Mono,monospace;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:2px 6px;border-radius:4px;">'+c.iata+'</span><span>'+c.nome+'</span>';
+        item.addEventListener('mousedown',function(){input.value=c.nome;dd.style.display='none';});
+        item.addEventListener('mouseover',function(){item.style.background='var(--bg)';});
+        item.addEventListener('mouseout',function(){item.style.background='#fff';});
+        dd.appendChild(item);
+      });
+      dd.style.display='block';
+    });
+    input.addEventListener('blur',function(){setTimeout(function(){dd.style.display='none';},200);});
+  }catch(e){console.error('[cia AC]',e);}
+}
+var CIAS_DB=[
+  {iata:'AD',nome:'Azul Linhas Aéreas'},{iata:'G3',nome:'Gol Linhas Aéreas'},
+  {iata:'LA',nome:'LATAM Airlines'},{iata:'TP',nome:'TAP Air Portugal'},
+  {iata:'AA',nome:'American Airlines'},{iata:'EK',nome:'Emirates'},
+  {iata:'CM',nome:'Copa Airlines'},{iata:'UA',nome:'United Airlines'},
+  {iata:'DL',nome:'Delta Air Lines'},{iata:'AF',nome:'Air France'},
+  {iata:'KL',nome:'KLM'},{iata:'IB',nome:'Iberia'},
+  {iata:'LH',nome:'Lufthansa'},{iata:'BA',nome:'British Airways'},
+  {iata:'QR',nome:'Qatar Airways'},{iata:'EY',nome:'Etihad Airways'},
+  {iata:'TK',nome:'Turkish Airlines'},{iata:'AC',nome:'Air Canada'},
+  {iata:'QF',nome:'Qantas'},{iata:'AV',nome:'Avianca'},
+  {iata:'AM',nome:'Aeromexico'},{iata:'AR',nome:'Aerolíneas Argentinas'},
+  {iata:'FR',nome:'Ryanair'},{iata:'U2',nome:'easyJet'},
+  {iata:'SK',nome:'SAS Scandinavian'},{iata:'AY',nome:'Finnair'},
+  {iata:'LX',nome:'Swiss'},{iata:'OS',nome:'Austrian Airlines'},
+  {iata:'SA',nome:'South African Airways'},{iata:'ET',nome:'Ethiopian Airlines'}
+];
+
+function abrirConfiguracaoAPI(){
+  document.getElementById('mtit').textContent='⚙️ Config. API de Voos';
+  var mc=document.getElementById('mcont');
+  mc.innerHTML='';
+  function mkEl(tag,css,html){var e=document.createElement(tag);if(css)e.style.cssText=css;if(html!==undefined)e.innerHTML=html;return e;}
+  mc.appendChild(mkEl('div','font-size:13px;color:var(--text2);margin-bottom:14px;','Para buscar dados de voos, você precisa de uma chave gratuita da <strong>AeroDataBox</strong> via RapidAPI.'));
+  var steps=['Acesse <a href="https://rapidapi.com/aedbx-aedbx/api/aerodatabox" target="_blank" style="color:var(--accent)">rapidapi.com/aerodatabox</a>','Crie conta gratuita e clique em <strong>Subscribe to Test</strong>','Copie sua <strong>X-RapidAPI-Key</strong>','Cole abaixo e clique em Salvar'];
+  var ol=mkEl('ol','margin:0 0 14px 18px;font-size:13px;color:var(--text2);');
+  steps.forEach(function(s){ol.appendChild(mkEl('li','margin-bottom:5px;',s));});
+  mc.appendChild(ol);
+  var saved=localStorage.getItem('td_apikey')||'';
+  if(saved)mc.appendChild(mkEl('div','font-size:12px;color:var(--green);margin-bottom:8px;','✅ Chave configurada!'));
+  var inp=document.createElement('input');
+  inp.type='text';inp.placeholder='Cole sua chave aqui...';inp.value=saved;
+  inp.style.cssText='width:100%;font-size:13px;padding:8px 11px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--text);margin-bottom:12px;box-sizing:border-box;font-family:DM Mono,monospace;';
+  mc.appendChild(inp);
+  var btns=mkEl('div','display:flex;gap:7px;');
+  var bS=mkEl('button','','Salvar');bS.className='btn bp';
+  bS.onclick=function(){var k=inp.value.trim();if(!k){toast('Cole a chave.','error');return;}localStorage.setItem('td_apikey',k);RAPIDAPI_KEY=k;toast('✓ Chave salva!','success');closeModal();};
+  var bD=mkEl('button','','Remover');bD.className='btn bd';
+  bD.onclick=function(){localStorage.removeItem('td_apikey');RAPIDAPI_KEY='';inp.value='';toast('Chave removida.','info');};
+  var bF=mkEl('button','','Fechar');bF.className='btn bs';
+  bF.onclick=function(){closeModal();};
+  btns.appendChild(bS);btns.appendChild(bD);btns.appendChild(bF);
+  mc.appendChild(btns);
+  document.getElementById('modal').style.display='flex';
+}
+
+
+
+var db=null,pacotes=[],alertas=[],editId=null,tc=null,sc=null,anoSel=new Date().getFullYear(),paxN=0;
+var TIPOS_A=["Aéreo + hotel","Aéreo + hotel + cruzeiro","Somente aéreo"];
+var EK=['transfer','passeio','esim','seguro'];
+var EL={transfer:'Transfer',passeio:'Passeio',esim:'eSIM',seguro:'Seguro'};
+var TL={atraso:"Atraso",cancelamento:"Cancelamento",portao:"Portão alterado",antecipacao:"Antecipação"};
+var TB={atraso:"bga",cancelamento:"bgr",portao:"bgb",antecipacao:"bgn"};
+
+
+function buildClienteList(){
+  var m={};
+  pacotes.forEach(function(p){
+    safePax(p).forEach(function(px){
+      if(px.nome&&!m[px.nome.toLowerCase()]){
+        m[px.nome.toLowerCase()]={nome:px.nome,doc:px.doc||'',nasc:px.nasc||''};
+      }
+    });
+  });
+  return Object.values(m);
+}
+function setupPaxAutocomplete(inputId, docId, nascId){
+  var input=document.getElementById(inputId);
+  if(!input)return;
+  var dd=document.createElement('div');
+  dd.style.cssText='position:absolute;background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shm);z-index:999;width:100%;max-height:180px;overflow-y:auto;display:none;';
+  input.parentNode.style.position='relative';
+  input.parentNode.appendChild(dd);
+  input.addEventListener('input',function(){
+    var val=input.value.toLowerCase().trim();
+    if(!val||val.length<2){dd.style.display='none';return;}
+    var clientes=buildClienteList().filter(function(c){return c.nome.toLowerCase().indexOf(val)>=0;});
+    if(!clientes.length){dd.style.display='none';return;}
+    dd.innerHTML='';
+    clientes.slice(0,8).forEach(function(c){
+      var item=document.createElement('div');
+      item.style.cssText='padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);';
+      item.innerHTML='<strong>'+c.nome+'</strong>'+(c.doc?'<span style="font-size:11px;color:var(--text3);margin-left:8px;">'+c.doc+'</span>':'');
+      item.addEventListener('mousedown',function(){fillPaxFromClient(c,inputId,docId,nascId);});
+      item.addEventListener('mouseover',function(){item.style.background='var(--bg)';});
+      item.addEventListener('mouseout',function(){item.style.background='#fff';});
+      dd.appendChild(item);
+    });
+    dd.style.display='block';
+  });
+  input.addEventListener('blur',function(){setTimeout(function(){dd.style.display='none';},200);});
+}
+function fillPaxFromClient(c, inputId, docId, nascId){
+  var ni=document.getElementById(inputId),nd=document.getElementById(docId),nb=document.getElementById(nascId);
+  if(ni)ni.value=c.nome;
+  if(nd)nd.value=c.doc||'';
+  if(nb)nb.value=c.nasc||'';
+}
+function safePax(p){var px=p&&p.passageiros;return Array.isArray(px)?px:[];}
+var TI={atraso:"⏱",cancelamento:"✗",portao:"↔",antecipacao:"⚡"};
+
+function hasAereo(p){return TIPOS_A.indexOf(p.tipo)>=0||((p.segmentos&&p.segmentos.length>0)||(p.locIda&&p.locIda.length>0));}
+function sbadge(s){var m={"Confirmado":"bgn","Pendente":"bga","Cancelado":"bgr","Em andamento":"bgb"};return '<span class="bg '+(m[s]||'bgg')+'">'+s+'</span>';}
+function moeda(v){return 'R$\u00a0'+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function dtBR(d){if(!d)return '—';var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function etags(p){if(!p.extras)return '';return EK.filter(function(k){return p.extras[k]&&p.extras[k].ativo;}).map(function(k){var c={transfer:'etr',passeio:'eps',esim:'ees',seguro:'esg'};return '<span class="et '+c[k]+'">'+EL[k]+'</span>';}).join('');}
+function gv(id){var el=document.getElementById(id);return el?(el.value||'').trim():'';}
+function pp(p){var px=safePax(p);return(px.length>0&&px[0].nome)?px[0].nome:'—';}
+function ini(n){if(!n)return '?';var p=n.trim().split(' ');return(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase();}
+function anoP(p){return p.partida?parseInt(p.partida.split('-')[0]):0;}
+function anoVenda(p){
+  // Usa o ano em que o pacote foi criado (vendido)
+  if(p.createdAt && p.createdAt.toDate){
+    return p.createdAt.toDate().getFullYear();
+  }
+  if(p.createdAt && p.createdAt.seconds){
+    return new Date(p.createdAt.seconds*1000).getFullYear();
+  }
+  // Fallback: ano de partida
+  return anoP(p);
+}
+
+function excmValor(p){
+  var extrasV=p.extras?['transfer','passeio','esim','seguro'].reduce(function(a,k){return a+(p.extras[k]&&p.extras[k].ativo?Number(p.extras[k].valor||0):0);},0):0;
+  // Para Aéreo+hotel+cruzeiro, o valorCruzeiro é adicional
+  var cruzV=(p.tipo==='Aéreo + hotel + cruzeiro')?Number(p.valorCruzeiro||0):0;
+  return extrasV+cruzV;
+}
+function excm(p){var extC=p.extras?EK.reduce(function(a,k){return a+(p.extras[k]&&p.extras[k].ativo?Number(p.extras[k].comm||0):0);},0):0;return extC+Number(p.commCruzeiro||0);}
+function sortP(arr){return arr.slice().sort(function(a,b){var da=a.partida||'9999',db=b.partida||'9999';return da<db?-1:da>db?1:0;});}
+function toast(msg,type,dur){var c=document.getElementById('tc'),el=document.createElement('div');el.className='ti '+(type==='error'?'te':type==='info'?'ti2':'ts');el.textContent=msg;c.appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},dur||3500);}
+function setSync(s){var dot=document.getElementById('sdd'),msg=document.getElementById('smsg');dot.className='sd';if(s==='ok')msg.textContent='Sincronizado';if(s==='saving'){dot.classList.add('sy');msg.textContent='Salvando...';}if(s==='error'){dot.classList.add('of');msg.textContent='Erro de conexão';}}
+var loadDone=false;
+function hideLoad(){if(loadDone)return;loadDone=true;var o=document.getElementById('lov');if(o){o.classList.add('hide');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},600);}}
+
+/* ── PASSAGEIROS ── */
+function addPax(nome,doc,nasc){paxN++;var id=paxN,list=document.getElementById('paxlist'),num=list.children.length+1,div=document.createElement('div');div.className='pr';div.id='pr-'+id;div.innerHTML='<span class="pn">Pax '+num+'</span><input type="text" class="pi" id="pn-'+id+'" placeholder="Nome completo" value="'+(nome||'')+'"><input type="text" class="pi mn2" id="pd-'+id+'" placeholder="CPF/Passaporte" value="'+(doc||'')+'"><input type="date" class="pi" id="pb-'+id+'" value="'+(nasc||'')+'"><button type="button" class="prm" onclick="rmPax('+id+')" title="Remover">\xd7</button>';list.appendChild(div);setTimeout(function(){setupPaxAutocomplete('pn-'+id,'pd-'+id,'pb-'+id);},50);}
+function rmPax(id){var el=document.getElementById('pr-'+id);if(el)el.parentNode.removeChild(el);document.querySelectorAll('#paxlist .pr').forEach(function(r,i){r.querySelector('.pn').textContent='Pax '+(i+1);});}
+function getPax(){var rows=document.querySelectorAll('#paxlist .pr'),res=[];rows.forEach(function(r){var id=r.id.replace('pr-',''),nome=(document.getElementById('pn-'+id)||{value:''}).value||'',doc2=(document.getElementById('pd-'+id)||{value:''}).value||'',nasc=(document.getElementById('pb-'+id)||{value:''}).value||'';if(nome.trim())res.push({nome:nome.trim(),doc:doc2.trim(),nasc:nasc});});return res;}
+function clearPax(){document.getElementById('paxlist').innerHTML='';paxN=0;}
+
+/* ── CLIENTES ── */
+function getClis(){var m={};pacotes.forEach(function(p){safePax(p).forEach(function(px){if(!px.nome)return;var k=px.nome.toLowerCase().trim();if(!m[k])m[k]={nome:px.nome,doc:px.doc||'',nasc:px.nasc||'',qtd:0,dests:[]};m[k].qtd++;if(m[k].dests.indexOf(p.destino)<0)m[k].dests.push(p.destino);});});return Object.values(m).sort(function(a,b){return a.nome.localeCompare(b.nome,'pt-BR');});}
+
+/* ── FIREBASE LISTENERS ── */
+function startListeners(){
+  document.getElementById('lm').textContent='Conectando ao Firebase...';
+  try{
+    if(!firebase.apps.length){
+      firebase.initializeApp({apiKey:"AIzaSyAPYIcc22PzJpn672WsE8kZ9UR37K6J6PE",authDomain:"viajedauer.firebaseapp.com",projectId:"viajedauer",storageBucket:"viajedauer.firebasestorage.app",messagingSenderId:"375433077512",appId:"1:375433077512:web:edf5cf84824938c1db42bd"});
+    }
+    db=firebase.firestore();
+    db.collection('pacotes').onSnapshot(function(snap){
+      pacotes=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      setSync('ok');buildYearTabs();refreshSec();hideLoad();
+    },function(err){
+      console.error('[FB pacotes]',err.code,err.message);
+      setSync('error');
+      var msg='Erro Firebase ('+err.code+'): '+err.message;
+      toast(msg,'error',10000);
+      ['rtable','ptable','cgrid'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='<div class="emp" style="color:var(--red)">'+msg+'</div>';});
+      hideLoad();
+    });
+    db.collection('alertas').orderBy('createdAt','desc').onSnapshot(function(snap){
+      alertas=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      updBadge();
+      if(document.getElementById('sec-alertas').classList.contains('active'))renderAlerts();
+      if(document.getElementById('sec-dashboard').classList.contains('active'))renderDash();
+    },function(err){console.error('[FB alertas]',err.code,err.message);});
+  }catch(e){console.error('[FB init]',e);toast('Erro Firebase: '+e.message,'error',10000);hideLoad();}
+}
+
+/* ── YEAR TABS ── */
+function buildYearTabs(){var anos=[],seen={};pacotes.forEach(function(p){var a=anoVenda(p);if(a>2000&&!seen[a]){seen[a]=1;anos.push(a);}});anos.sort(function(a,b){return b-a;});if(anos.length&&anos.indexOf(anoSel)<0)anoSel=anos[0];var c=document.getElementById('ytabs');if(!c)return;c.innerHTML=anos.map(function(a){return '<div class="yta'+(a===anoSel?' active':'')+'" onclick="selYear('+a+')">'+a+'</div>';}).join('')+'<div class="yta'+(anoSel===0?' active':'')+'" onclick="selYear(0)">Todos os anos</div>';}
+function selYear(a){anoSel=a;buildYearTabs();renderFat();}
+
+/* ── NAVIGATION ── */
+var STIT={dashboard:'Painel',novo:'Novo pacote',pacotes:'Pacotes',clientes:'Clientes',alertas:'Alertas de voo',faturamento:'Faturamento'};
+function showSec(id){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('active');});document.getElementById('sec-'+id).classList.add('active');var ids=['dashboard','novo','pacotes','clientes','alertas','faturamento'],navs=document.querySelectorAll('.ni');for(var i=0;i<ids.length;i++){if(ids[i]===id&&navs[i])navs[i].classList.add('active');}document.getElementById('tbt').textContent=STIT[id]||'';if(id==='dashboard')renderDash();if(id==='pacotes')renderPac();if(id==='clientes')renderCli();if(id==='alertas')renderAlerts();if(id==='faturamento'){buildYearTabs();renderFat();}}
+function refreshSec(){var a=document.querySelector('.sec.active');if(!a)return;var id=a.id.replace('sec-','');if(id==='dashboard')renderDash();if(id==='pacotes')renderPac();if(id==='clientes')renderCli();if(id==='alertas')renderAlerts();if(id==='faturamento')renderFat();}
+function novoForm(){cancelEdit();showSec('novo');}
+
+/* ── FORM ── */
+
+var TIPOS_CRUZEIRO=["Aéreo + hotel + cruzeiro","Cruzeiro"];
+function toggleCruzeiroFields(){
+  var tipo=document.getElementById('f-tipo').value;
+  var show=TIPOS_CRUZEIRO.indexOf(tipo)>=0;
+  var el=document.getElementById('cruzeiro-fields');
+  if(el)el.style.display=show?'block':'none';
+}
+function calcTotalComCruzeiro(){
+  // Para tipo "Cruzeiro" puro, o valor do cruzeiro É o valor do pacote
+  // Para "Aéreo + hotel + cruzeiro", soma ao valor do pacote
+  var tipo=document.getElementById('f-tipo').value;
+  var valCruz=parseFloat(document.getElementById('f-valor-cruzeiro').value)||0;
+  if(tipo==='Cruzeiro'&&valCruz>0){
+    document.getElementById('f-valor').value=valCruz.toFixed(2);
+    calcComm();
+  } else if(tipo==='Aéreo + hotel + cruzeiro'){
+    // Apenas recalcula comissão
+    calcComm();
+  }
+  calcExtrasTotal();
+}
+
+function tagViagem(p){
+  if(!p.partida||!p.retorno)return '';
+  var hoje=new Date();
+  hoje.setHours(0,0,0,0);
+  var partida=new Date(p.partida+'T00:00:00');
+  var retorno=new Date(p.retorno+'T00:00:00');
+  var diasAtePartida=Math.round((partida-hoje)/(1000*60*60*24));
+  if(hoje>=partida && hoje<=retorno){
+    return '<span class="tag-alerta tag-viagem">&#9992; Em viagem</span>';
+  }
+  if(diasAtePartida>=0 && diasAtePartida<=10){
+    return '<span class="tag-alerta tag-proximo">&#9888; Início próximo</span>';
+  }
+  return '';
+}
+
+
+
+
+
+
+
+function abrirCheckVoo(pacId, sentido){
+  var p=pacotes.find(function(x){return x.id===pacId;});
+  if(!p)return;
+  var segsArr=p.segmentos&&p.segmentos.length>0?p.segmentos:null;
+  var loc='';
+  if(segsArr){
+    if(sentido==='volta'){
+      // Último segmento
+      loc=segsArr[segsArr.length-1].pnr||segsArr[0].pnr||'';
+    } else {
+      loc=segsArr[0].pnr||'';
+    }
+  } else {
+    loc=sentido==='volta'?(p.locVolta||p.locIda):(p.locIda||'');
+  }
+  var cia=(p.cia||'').toLowerCase();
+  // Sobrenome do primeiro passageiro
+  var px=safePax(p);
+  var sobrenome='';
+  if(px.length>0&&px[0].nome){
+    var partes=px[0].nome.trim().split(' ');
+    sobrenome=partes[partes.length-1].toUpperCase();
+  }
+  // URL da companhia
+  var url='';
+  if(cia.indexOf('latam')>=0||cia.indexOf('tam')>=0){
+    url='https://www.latamairlines.com/br/pt/minhas-viagens';
+  }else if(cia.indexOf('gol')>=0){
+    url='https://www.voegol.com.br/pt/check-in';
+  }else if(cia.indexOf('azul')>=0){
+    url='https://www.voeazul.com.br/br/pt/home/check-in';
+  }else if(cia.indexOf('tap')>=0){
+    url='https://www.tap.pt/pt/voos/gerir-a-minha-viagem';
+  }else if(cia.indexOf('american')>=0){
+    url='https://www.aa.com/reservation/retrieveReservation.do';
+  }else if(cia.indexOf('emirates')>=0){
+    url='https://www.emirates.com/br/portuguese/manage-booking/my-bookings/';
+  }else if(cia.indexOf('copa')>=0){
+    url='https://www.copaair.com/pt-br/web/gs/manage-my-booking';
+  }else if(cia.indexOf('united')>=0){
+    url='https://www.united.com/ual/pt/br/flight-search/book-a-flight/results/rev';
+  }else if(cia.indexOf('delta')>=0){
+    url='https://www.delta.com/pt/pt/minhas-viagens/visao-geral';
+  }else{
+    url='https://www.google.com/search?q='+encodeURIComponent((p.cia||'voo')+' localizador '+loc+' verificar reserva');
+  }
+  // Tentar enviar mensagem direta para extensão Chrome
+  var EXT_ID='jcpkjeafiionpeialhnmnjmbkdaegjbp';
+  var dados={action:'salvarDadosVoo',pnr:loc,sobrenome:sobrenome,cia:p.cia||''};
+  var enviou=false;
+  try{
+    if(typeof chrome!=='undefined'&&chrome.runtime&&chrome.runtime.sendMessage){
+      chrome.runtime.sendMessage(EXT_ID, dados, function(resp){
+        if(chrome.runtime.lastError){
+          console.warn('Extensao nao respondeu:',chrome.runtime.lastError.message);
+        } else {
+          enviou=true;
+          console.log('TravelDesk: dados enviados para extensao',resp);
+        }
+      });
+    }
+  }catch(e){console.warn('chrome.runtime indisponivel:',e);}
+  // Abrir site após pequeno delay para extensão receber os dados
+  setTimeout(function(){ window.open(url,'_blank'); }, 300);
+}
+
+
+
+function modalVerificarVoo(pacId){
+  var p=pacotes.find(function(x){return x.id===pacId;});
+  if(!p)return;
+  var cia=p.cia||'Nao informada';
+  document.getElementById('mtit').textContent='Verificar voo — '+pp(p);
+  var mc=document.getElementById('mcont');
+  mc.innerHTML='';
+
+  function el(tag,css,html){
+    var e=document.createElement(tag);
+    if(css)e.style.cssText=css;
+    if(html)e.innerHTML=html;
+    return e;
+  }
+
+  mc.appendChild(el('div','margin-bottom:14px;font-size:13px;color:var(--text2);','Abra o site da companhia com o localizador e verifique mudancas. Registre um alerta se necessario.'));
+
+  function cardVoo(label,loc,vooNum,data,sentido){
+    var card=el('div','background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;');
+    card.appendChild(el('div','font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;',label));
+    var row=el('div','display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;');
+    var info=el('div','');
+    info.appendChild(el('div','font-size:16px;font-weight:700;color:var(--accent);letter-spacing:.1em;',loc||'—'));
+    info.appendChild(el('div','font-size:12px;color:var(--text2);margin-top:2px;',cia+' · Voo '+(vooNum||'—')+' · '+data));
+    var btn=el('button','','&#128279; Verificar no site');
+    btn.className='btn bp';
+    btn.onclick=(function(s){return function(){abrirCheckVoo(pacId,s);};})(sentido);
+    row.appendChild(info);
+    row.appendChild(btn);
+    card.appendChild(row);
+    return card;
+  }
+
+  mc.appendChild(cardVoo('Voo de IDA',p.locIda,p.vooIda,dtBR(p.partida)+' '+(p.horaPartida||''),'ida'));
+  if(p.locVolta){
+    mc.appendChild(cardVoo('Voo de VOLTA',p.locVolta,p.vooVolta,dtBR(p.retorno),'volta'));
+  }
+
+  var aviso=el('div','background:var(--amber-bg);border:1px solid #F0D5B0;border-radius:var(--r);padding:12px 14px;margin-bottom:14px;',
+    '<div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:4px;">&#9888; Encontrou uma mudanca?</div>'+
+    '<div style="font-size:12px;color:var(--amber);">Registre um alerta para notificar a equipe e manter o historico.</div>');
+  mc.appendChild(aviso);
+
+  var btns=el('div','display:flex;gap:7px;');
+  var b1=el('button','flex:1','Registrar alerta de mudanca');
+  b1.className='btn bw';
+  b1.onclick=function(){closeModal();showSec('alertas');};
+  var b2=el('button','flex:1','Fechar');
+  b2.className='btn bs';
+  b2.onclick=function(){closeModal();};
+  btns.appendChild(b1);
+  btns.appendChild(b2);
+  mc.appendChild(btns);
+
+  document.getElementById('modal').style.display='flex';
+}
+
+var segCounter = 0;
+
+function addSegmento(dados){
+  segCounter++;
+  var id = segCounter;
+  var list = document.getElementById('segmentos-list');
+  var num = list.children.length + 1;
+  var div = document.createElement('div');
+  div.className = 'seg-row';
+  div.id = 'seg-' + id;
+
+  var d = dados || {};
+  div.innerHTML =
+    '<div class="seg-num">Segmento ' + num + '</div>' +
+    (num > 1 ? '<button type="button" class="seg-remove" onclick="removeSeg(' + id + ')" title="Remover">×</button>' : '') +
+    '<div class="seg-grid">' +
+      '<div><div class="seg-lbl">PNR / Localizador</div><input type="text" class="seg-input mn2" id="sg-pnr-' + id + '" placeholder="ABC123" style="text-transform:uppercase" value="' + (d.pnr||'') + '"></div>' +
+      '<div><div class="seg-lbl">Nº do Voo</div><div style="display:flex;gap:4px;"><input type="text" class="seg-input mn2" id="sg-voo-' + id + '" placeholder="Ex: TP110, G31234" style="text-transform:uppercase;flex:1" value="' + (d.voo||'') + '"><button type="button" id="btn-buscar-' + id + '" onclick="buscarVooManual(' + id + ')" class="btn bs sm" title="Buscar dados" style="padding:5px 8px;flex-shrink:0;">&#128269;</button></div></div>' +
+      '<div><div class="seg-lbl">Cia Aérea</div><input type="text" class="seg-input" id="sg-cia-' + id + '" placeholder="TAP, LATAM..." value="' + (d.cia||'') + '"></div>' +
+    '</div>' +
+    '<div class="seg-grid2">' +
+      '<div><div class="seg-lbl">Origem</div><input type="text" class="seg-input mn2" id="sg-orig-' + id + '" placeholder="FLN" style="text-transform:uppercase" value="' + (d.origem||'') + '"></div>' +
+      '<div><div class="seg-lbl">Destino</div><input type="text" class="seg-input mn2" id="sg-dest-' + id + '" placeholder="LIS" style="text-transform:uppercase" value="' + (d.destino||'') + '"></div>' +
+      '<div><div class="seg-lbl">Data</div><input type="date" class="seg-input" id="sg-data-' + id + '" value="' + (d.data||'') + '"></div>' +
+      '<div><div class="seg-lbl">Horário</div><input type="time" class="seg-input" id="sg-hora-' + id + '" value="' + (d.hora||'') + '"></div>' +
+      '<div><div class="seg-lbl">Chegada</div><input type="time" class="seg-input" id="sg-hrcheg-' + id + '" value="' + (d.hrcheg||'') + '"></div>' +
+    '</div>';
+
+  list.appendChild(div);
+  setTimeout(function(){setupCiaAutocomplete('sg-cia-'+id);},50);
+}
+
+function removeSeg(id){
+  var el = document.getElementById('seg-' + id);
+  if(el) el.parentNode.removeChild(el);
+  renumSegs();
+}
+
+function renumSegs(){
+  var rows = document.querySelectorAll('#segmentos-list .seg-row');
+  rows.forEach(function(r, i){ r.querySelector('.seg-num').textContent = 'Segmento ' + (i+1); });
+}
+
+function getSegmentos(){
+  var rows = document.querySelectorAll('#segmentos-list .seg-row');
+  var segs = [];
+  rows.forEach(function(r){
+    var id = r.id.replace('seg-','');
+    var pnr  = (document.getElementById('sg-pnr-'+id)||{value:''}).value.trim().toUpperCase();
+    var voo  = (document.getElementById('sg-voo-'+id)||{value:''}).value.trim().toUpperCase();
+    var cia  = (document.getElementById('sg-cia-'+id)||{value:''}).value.trim();
+    var orig = (document.getElementById('sg-orig-'+id)||{value:''}).value.trim().toUpperCase();
+    var dest = (document.getElementById('sg-dest-'+id)||{value:''}).value.trim().toUpperCase();
+    var data = (document.getElementById('sg-data-'+id)||{value:''}).value;
+    var hora = (document.getElementById('sg-hora-'+id)||{value:''}).value;
+    var hrcheg=(document.getElementById('sg-hrcheg-'+id)||{value:''}).value;
+if(pnr||voo||orig||dest) segs.push({pnr:pnr,voo:voo,cia:cia,origem:orig,destino:dest,data:data,hora:hora,hrcheg:hrcheg});
+  });
+  return segs;
+}
+
+function clearSegmentos(){
+  document.getElementById('segmentos-list').innerHTML='';
+  segCounter=0;
+}
+
+function carregarSegmentos(segs){
+  clearSegmentos();
+  if(segs&&segs.length>0){
+    segs.forEach(function(s){ addSegmento(s); });
+  } else {
+    addSegmento(); // pelo menos 1 vazio
+  }
+}
+
+function segBadges(p){
+  var segs=p.segmentos;
+  if(!segs||!segs.length) return p.locIda?'<span class="seg-badge">'+p.vooIda+'</span>':'';
+  return segs.slice(0,3).map(function(s){
+    return '<span class="seg-badge">'+s.origem+' → '+s.destino+'</span>';
+  }).join('')+(segs.length>3?'<span style="font-size:10px;color:var(--text3)">+' + (segs.length-3) + '</span>':'');
+}
+function toggleVoo(){
+  var show=TIPOS_A.indexOf(document.getElementById('f-tipo').value)>=0;
+  document.getElementById('voofields').style.display=show?'block':'none';
+  if(show && document.getElementById('segmentos-list').children.length===0) addSegmento();
+  toggleCruzeiroFields();
+}
+
+function calcExtrasTotal(){
+  var totalV=0,totalC=0;
+  ['transfer','passeio','esim','seguro'].forEach(function(k){
+    if((document.getElementById('ex-'+k)||{}).checked){
+      totalV+=parseFloat((document.getElementById('ex-'+k+'-valor')||{value:0}).value)||0;
+      totalC+=parseFloat((document.getElementById('ex-'+k+'-comm')||{value:0}).value)||0;
+    }
+  });
+  // Adicionar cruzeiro se visível
+  var cruzEl=document.getElementById('cruzeiro-fields');
+  if(cruzEl&&cruzEl.style.display!=='none'){
+    totalV+=parseFloat((document.getElementById('f-valor-cruzeiro')||{value:0}).value)||0;
+    totalC+=parseFloat((document.getElementById('f-comm-cruzeiro')||{value:0}).value)||0;
+  }
+  var pacV=parseFloat(document.getElementById('f-valor').value)||0;
+  var pacC=parseFloat(document.getElementById('f-cval').value)||0;
+  var resumo=document.getElementById('extras-resumo');
+  if(resumo){
+    if(totalV>0||totalC>0){
+      resumo.style.display='block';
+      document.getElementById('extras-total-valor').textContent=moeda(totalV);
+      document.getElementById('extras-total-comm').textContent=moeda(totalC);
+      document.getElementById('extras-total-geral').textContent=moeda(pacV+totalV);
+    } else {
+      resumo.style.display='none';
+    }
+  }
+}
+function toggleEx(k){var c=document.getElementById('ex-'+k).checked;document.getElementById('ex-'+k+'-f').style.display=c?'block':'none';document.getElementById('ex-'+k+'-box').classList.toggle('av',c);calcExtrasTotal();}
+function calcComm(){var val=parseFloat(document.getElementById('f-valor').value)||0,pct=parseFloat(document.getElementById('f-cpct').value)||0,cm=val*pct/100;document.getElementById('f-cval').value=cm>0?cm.toFixed(2):'';document.getElementById('cpv').textContent=cm>0?moeda(cm):'R$ —';document.getElementById('cpp').textContent=pct>0?(pct.toFixed(1)+'% sobre '+moeda(val)):'';}
+function calcCommR(){var val=parseFloat(document.getElementById('f-valor').value)||0,cm=parseFloat(document.getElementById('f-cval').value)||0,pct=val>0?(cm/val*100):0;document.getElementById('f-cpct').value=pct>0?pct.toFixed(2):'';document.getElementById('cpv').textContent=cm>0?moeda(cm):'R$ —';document.getElementById('cpp').textContent=pct>0?(pct.toFixed(1)+'% sobre '+moeda(val)):'';}
+
+/* ── EDITAR ── */
+function editPac(id){var p=pacotes.find(function(x){return x.id===id;});if(!p)return;editId=id;showSec('novo');document.getElementById('ftit').textContent='Editar pacote';document.getElementById('bsalvar').textContent='Salvar alterações';document.getElementById('nav-novo').innerHTML='<span class="ic">\u270f\ufe0f</span> Editando\u2026';document.getElementById('ebanner').style.display='flex';document.getElementById('enome').textContent=pp(p)+' \u2014 '+p.destino;function sv(id2,v){var el=document.getElementById(id2);if(el)el.value=v||'';}sv('f-destino',p.destino);sv('f-partida',p.partida);sv('f-retorno',p.retorno);sv('f-valor',p.valor);sv('f-agente',p.agente);sv('f-obs',p.obs);sv('f-loc-ida',p.locIda);sv('f-voo-ida',p.vooIda);sv('f-loc-volta',p.locVolta);sv('f-voo-volta',p.vooVolta);carregarSegmentos(p.segmentos||[]);sv('f-navio',p.navio);sv('f-cia-maritima',p.ciaMar);sv('f-valor-cruzeiro',p.valorCruzeiro||'');sv('f-cruzeiro-embarque',p.embarqueCruzeiro);sv('f-comm-cruzeiro',p.commCruzeiro||'');sv('f-cpct',p.comissaoPct||'');sv('f-cval',p.comissaoVal||'');document.getElementById('f-tipo').value=p.tipo||'Aéreo + hotel';document.getElementById('f-status').value=p.status||'Confirmado';document.getElementById('f-pag').value=p.pagamento||'Cartão de crédito';toggleVoo();var cv=parseFloat(p.comissaoVal)||0,cpct=parseFloat(p.comissaoPct)||0,cval2=parseFloat(p.valor)||0;document.getElementById('cpv').textContent=cv>0?moeda(cv):'R$ —';document.getElementById('cpp').textContent=cpct>0?(cpct.toFixed(1)+'% sobre '+moeda(cval2)):'';clearPax();safePax(p).forEach(function(px){addPax(px.nome,px.doc,px.nasc);});if(!safePax(p).length)addPax();EK.forEach(function(k){var e=(p.extras&&p.extras[k])?p.extras[k]:{ativo:false};var cb=document.getElementById('ex-'+k);cb.checked=!!e.ativo;toggleEx(k);if(k==='transfer'){sv('ex-transfer-tipo',e.tipo);sv('ex-transfer-obs',e.obs);sv('ex-transfer-valor',e.valor);sv('ex-transfer-comm',e.comm);}if(k==='passeio'){sv('ex-passeio-nome',e.nome);sv('ex-passeio-data',e.data);sv('ex-passeio-valor',e.valor);sv('ex-passeio-comm',e.comm);}if(k==='esim'){sv('ex-esim-plano',e.plano);sv('ex-esim-val2',e.validade);sv('ex-esim-valor',e.valor);sv('ex-esim-comm',e.comm);}if(k==='seguro'){sv('ex-seguro-seg',e.seguradora);sv('ex-seguro-ap',e.apolice);sv('ex-seguro-valor',e.valor);sv('ex-seguro-comm',e.comm);}});}
+function cancelEdit(){editId=null;document.getElementById('ftit').textContent='Cadastrar novo pacote';document.getElementById('bsalvar').textContent='Salvar pacote';document.getElementById('nav-novo').innerHTML='<span class="ic">\uff0b</span> Novo pacote';document.getElementById('ebanner').style.display='none';limpar();}
+
+/* ── SALVAR ── */
+function salvar(){if(!db){toast('Firebase não conectado. Aguarde.','error');return;}var dest=gv('f-destino'),val=gv('f-valor'),paxd=getPax();if(!dest||!val){toast('Preencha destino e valor.','error');return;}if(!paxd.length){toast('Adicione ao menos um passageiro.','error');return;}var btn=document.getElementById('bsalvar');btn.disabled=true;btn.textContent='Salvando...';setSync('saving');var extras={};EK.forEach(function(k){var cb=document.getElementById('ex-'+k),ativo=cb?cb.checked:false;if(k==='transfer')extras[k]={ativo:ativo,tipo:gv('ex-transfer-tipo'),obs:gv('ex-transfer-obs'),valor:parseFloat(gv('ex-transfer-valor'))||0,comm:parseFloat(gv('ex-transfer-comm'))||0};if(k==='passeio')extras[k]={ativo:ativo,nome:gv('ex-passeio-nome'),data:gv('ex-passeio-data'),valor:parseFloat(gv('ex-passeio-valor'))||0,comm:parseFloat(gv('ex-passeio-comm'))||0};if(k==='esim')extras[k]={ativo:ativo,plano:gv('ex-esim-plano'),validade:gv('ex-esim-val2'),valor:parseFloat(gv('ex-esim-valor'))||0,comm:parseFloat(gv('ex-esim-comm'))||0};if(k==='seguro')extras[k]={ativo:ativo,seguradora:gv('ex-seguro-seg'),apolice:gv('ex-seguro-ap'),valor:parseFloat(gv('ex-seguro-valor'))||0,comm:parseFloat(gv('ex-seguro-comm'))||0};});var navio=gv('f-navio'),ciaMar=gv('f-cia-maritima'),valCruz=parseFloat(gv('f-valor-cruzeiro'))||0,embCruz=gv('f-cruzeiro-embarque'),commCruz=parseFloat(gv('f-comm-cruzeiro'))||0;
+  var dados={destino:dest,navio:navio,ciaMar:ciaMar,valorCruzeiro:valCruz,embarqueCruzeiro:embCruz,commCruzeiro:commCruz,partida:gv('f-partida'),retorno:gv('f-retorno'),tipo:gv('f-tipo'),valor:parseFloat(val)||0,comissaoPct:parseFloat(gv('f-cpct'))||0,comissaoVal:parseFloat(gv('f-cval'))||0,status:gv('f-status'),pagamento:gv('f-pag'),agente:gv('f-agente'),obs:gv('f-obs'),segmentos:getSegmentos(),locIda:(getSegmentos()[0]||{}).pnr||'',vooIda:(getSegmentos()[0]||{}).voo||'',locVolta:(getSegmentos()[getSegmentos().length-1]||{}).pnr||'',vooVolta:(getSegmentos()[getSegmentos().length-1]||{}).voo||'',cia:(getSegmentos()[0]||{}).cia||'',horaPartida:(getSegmentos()[0]||{}).hora||'',passageiros:paxd,extras:extras};var wasEdit=editId,prom;if(editId){dados.updatedAt=firebase.firestore.FieldValue.serverTimestamp();prom=db.collection('pacotes').doc(editId).update(dados);}else{dados.createdAt=firebase.firestore.FieldValue.serverTimestamp();prom=db.collection('pacotes').add(dados);}prom.then(function(){toast(wasEdit?'✓ Pacote atualizado!':'✓ Pacote salvo!','success');cancelEdit();if(wasEdit)showSec('pacotes');}).catch(function(e){console.error('[salvar]',e);toast('Erro ao salvar: '+e.message,'error',6000);setSync('error');}).finally(function(){btn.disabled=false;btn.textContent=editId?'Salvar alterações':'Salvar pacote';});}
+function limpar(){['f-destino','f-partida','f-retorno','f-agente','f-obs','f-loc-ida','f-voo-ida','f-loc-volta','f-voo-volta','f-cia','f-hora','f-cpct','f-cval','f-navio','f-cia-maritima','f-valor-cruzeiro','f-cruzeiro-embarque','f-comm-cruzeiro'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});document.getElementById('f-valor').value='';document.getElementById('f-tipo').value='Aéreo + hotel';document.getElementById('f-status').value='Confirmado';document.getElementById('f-pag').value='Cartão de crédito';document.getElementById('cpv').textContent='R$ —';document.getElementById('cpp').textContent='';EK.forEach(function(k){var cb=document.getElementById('ex-'+k);if(cb)cb.checked=false;toggleEx(k);});clearPax();addPax();clearSegmentos();toggleVoo();toggleCruzeiroFields();}
+function delPac(id){if(!confirm('Excluir este pacote?'))return;db.collection('pacotes').doc(id).delete().then(function(){toast('Pacote excluído.','info');}).catch(function(e){toast('Erro: '+e.message,'error');});}
+
+/* ── DASHBOARD ── */
+function renderDash(){
+  var ativos=pacotes.filter(function(p){return p.status!=='Cancelado';});
+  var total=ativos.reduce(function(a,p){return a+Number(p.valor||0)+excmValor(p);},0);
+  var totalComm=ativos.reduce(function(a,p){return a+Number(p.comissaoVal||0)+excm(p);},0);
+  var nL=alertas.filter(function(a){return !a.lido;}).length;
+  document.getElementById('mgrid').innerHTML=
+    '<div class="mt"><div class="mtl">Faturamento ativo</div><div class="mtv">'+moeda(total)+'</div></div>'+
+    '<div class="mt"><div class="mtl">Comissão total</div><div class="mtv" style="color:var(--comm)">'+moeda(totalComm)+'</div></div>'+
+    '<div class="mt"><div class="mtl">Confirmados</div><div class="mtv">'+pacotes.filter(function(p){return p.status==='Confirmado';}).length+'</div></div>'+
+    '<div class="mt"><div class="mtl">Clientes</div><div class="mtv">'+getClis().length+'</div></div>'+
+    '<div class="mt"><div class="mtl">Alertas ativos</div><div class="mtv"'+(nL>0?' style="color:var(--red)"':'')+'>'+nL+'</div></div>';
+
+  var nLA=alertas.filter(function(a){return !a.lido;});
+  document.getElementById('adest').innerHTML=nLA.length?
+    '<div style="margin-bottom:18px;">'+
+    '<div style="font-size:13px;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:6px;"><span class="pd"></span>Alertas ativos</div>'+
+    nLA.slice(0,3).map(function(a){
+      return '<div class="ac '+a.tipo+'"><div style="font-size:13px;font-weight:700;">'+TI[a.tipo]+' '+TL[a.tipo]+' — Voo '+a.voo+' ('+a.cliente+')</div>'+
+             '<div style="font-size:12px;color:var(--text2);margin-top:3px;">'+a.detalhe+'</div></div>';
+    }).join('')+
+    '<button class="btn bs sm" onclick="showSec(\'alertas\')" style="margin-top:7px;">Ver todos →</button></div>':'';
+
+  var hoje=new Date().toISOString().slice(0,10);
+  var sorted=sortP(pacotes).filter(function(p){
+    return p.status!=='Cancelado' && (p.retorno>=hoje || !p.retorno);
+  });
+
+  var tbody='';
+  sorted.forEach(function(p){
+    var npx=safePax(p).length;
+    var tr=document.createElement('tr');
+    // Coluna passageiro
+    var td1=document.createElement('td');
+    var span=document.createElement('span');
+    span.style.fontWeight='700';
+    span.textContent=pp(p);
+    td1.appendChild(span);
+    td1.innerHTML+=tagViagem(p);
+    if(npx>1) td1.innerHTML+='<span class="bg bgg" style="margin-left:4px;">+'+(npx-1)+'</span>';
+    if(hasAereo(p)) td1.innerHTML+='<br><span class="tv" style="margin-top:2px;display:inline-flex;">✈ '+(p.vooIda||'aéreo')+'</span>';
+    tr.appendChild(td1);
+    // Outras colunas
+    ['destino','partida','retorno'].forEach(function(f){
+      var td=document.createElement('td');
+      td.textContent=f==='partida'?dtBR(p.partida):f==='retorno'?dtBR(p.retorno):p[f]||'—';
+      tr.appendChild(td);
+    });
+    var tdPax=document.createElement('td');
+    tdPax.textContent=npx;
+    tr.appendChild(tdPax);
+    var tdVal=document.createElement('td');
+    tdVal.style.fontWeight='700';
+    tdVal.textContent=moeda(p.valor);
+    tr.appendChild(tdVal);
+    var tdSt=document.createElement('td');
+    tdSt.innerHTML=sbadge(p.status);
+    tr.appendChild(tdSt);
+    // Ações
+    var tdAc=document.createElement('td');
+    var btnEdit=document.createElement('button');
+    btnEdit.className='btn be sm';
+    btnEdit.innerHTML='✏️ Editar';
+    btnEdit.onclick=(function(id){return function(){editPac(id);};})(p.id);
+    tdAc.appendChild(btnEdit);
+    if(hasAereo(p)){
+      var btnVer=document.createElement('button');
+      btnVer.className='btn bs sm';
+      btnVer.innerHTML=' &#128279;';
+      btnVer.title='Verificar voo';
+      btnVer.style.marginLeft='4px';
+      btnVer.onclick=(function(id){return function(){modalVerificarVoo(id);};})(p.id);
+      tdAc.appendChild(btnVer);
+    }
+    tr.appendChild(tdAc);
+    tbody+=tr.outerHTML;
+  });
+
+  if(sorted.length){
+    document.getElementById('rtable').innerHTML=
+      '<table><thead><tr>'+
+      '<th>Passageiro principal</th><th>Destino</th><th>Partida</th><th>Retorno</th><th>Pax</th><th>Valor</th><th>Status</th><th></th>'+
+      '</tr></thead><tbody>'+tbody+'</tbody></table>';
+  } else {
+    document.getElementById('rtable').innerHTML='<div class="emp">Nenhum pacote. <a href="#" onclick="novoForm()" style="color:var(--accent)">Adicionar →</a></div>';
+  }
+}
+
+function renderPac(){
+  var busca=(document.getElementById('busca')||{value:''}).value||'';
+  var fs=(document.getElementById('fst')||{value:''}).value||'';
+  var ft=(document.getElementById('ftp')||{value:''}).value||'';
+  var lista=sortP(pacotes).filter(function(p){
+    var b=busca.toLowerCase();
+    var nomes=safePax(p).map(function(px){return(px.nome||'').toLowerCase();}).join(' ');
+    return(!b||nomes.indexOf(b)>=0||(p.destino||'').toLowerCase().indexOf(b)>=0)&&(!fs||p.status===fs)&&(!ft||p.tipo===ft);
+  });
+  if(!lista.length){
+    document.getElementById('ptable').innerHTML='<div class="emp">Nenhum pacote encontrado</div>';
+    return;
+  }
+  var tbl=document.createElement('table');
+  tbl.innerHTML='<thead><tr><th>Passageiro principal</th><th>Destino</th><th>Partida</th><th>Retorno</th><th>Pax</th><th>Tipo</th><th>Valor</th><th>Comissão</th><th>Status</th><th>Extras</th><th>Ações</th></tr></thead>';
+  var tbody=document.createElement('tbody');
+  lista.forEach(function(p){
+    var npx=safePax(p).length, ec=excm(p);
+    var tr=document.createElement('tr');
+    // Passageiro
+    var td1=document.createElement('td');
+    td1.innerHTML='<span style="font-weight:700">'+pp(p)+'</span>'+(npx>1?'<span class="bg bgg" style="margin-left:4px;">+'+(npx-1)+'</span>':'');
+    tr.appendChild(td1);
+    // Destino
+    var td2=document.createElement('td'); td2.textContent=p.destino||''; tr.appendChild(td2);
+    // Partida
+    var td3=document.createElement('td'); td3.textContent=dtBR(p.partida); tr.appendChild(td3);
+    // Retorno
+    var td4=document.createElement('td'); td4.textContent=dtBR(p.retorno); tr.appendChild(td4);
+    // Pax
+    var td5=document.createElement('td'); td5.textContent=npx; tr.appendChild(td5);
+    // Tipo
+    var td6=document.createElement('td'); td6.style.fontSize='11px'; td6.textContent=p.tipo||''; 
+    if(p.navio) td6.innerHTML+=('<div style="font-size:10px;color:var(--text3);">&#9875; '+p.navio+'</div>');
+    tr.appendChild(td6);
+    // Valor
+    var td7=document.createElement('td'); td7.style.fontWeight='700'; td7.textContent=moeda(p.valor); tr.appendChild(td7);
+    // Comissão
+    var td8=document.createElement('td');
+    td8.innerHTML=(p.comissaoVal?'<span class="bgc">'+moeda(p.comissaoVal)+'</span><div class="cd2">'+(p.comissaoPct||0)+'% pac.</div>':'')+
+      (ec>0?'<div class="cd2">+'+moeda(ec)+' com.</div>':'')+
+      (p.commCruzeiro>0?'<div class="cd2">+'+moeda(p.commCruzeiro)+' cruz.</div>':'')+
+      ((!p.comissaoVal&&ec===0&&!(p.commCruzeiro>0))?'<span style="color:var(--text3);font-size:11px;">—</span>':'');
+    tr.appendChild(td8);
+    // Status
+    var td9=document.createElement('td'); td9.innerHTML=sbadge(p.status); tr.appendChild(td9);
+    // Extras
+    var td10=document.createElement('td');
+    td10.innerHTML='<div class="ets">'+(etags(p)||'<span style="color:var(--text3);font-size:11px;">—</span>')+'</div>';
+    tr.appendChild(td10);
+    // Ações
+    var td11=document.createElement('td');
+    var divAcs=document.createElement('div'); divAcs.className='acs';
+    var bEdit=document.createElement('button'); bEdit.className='btn be sm'; bEdit.innerHTML='✏️ Editar';
+    bEdit.onclick=(function(id){return function(){editPac(id);};})(p.id);
+    divAcs.appendChild(bEdit);
+    if(hasAereo(p)){
+      var bVoo=document.createElement('button'); bVoo.className='btn bw sm'; bVoo.textContent='Voo';
+      bVoo.onclick=(function(id){return function(){verVoo(id);};})(p.id);
+      divAcs.appendChild(bVoo);
+      var bVer=document.createElement('button'); bVer.className='btn bs sm'; bVer.innerHTML='&#128279; Verificar'; bVer.title='Verificar voo no site da cia';
+      bVer.onclick=(function(id){return function(){modalVerificarVoo(id);};})(p.id);
+      divAcs.appendChild(bVer);
+    }
+    var bDel=document.createElement('button'); bDel.className='btn bd sm'; bDel.textContent='Excluir';
+    bDel.onclick=(function(id){return function(){delPac(id);};})(p.id);
+    divAcs.appendChild(bDel);
+    td11.appendChild(divAcs);
+    tr.appendChild(td11);
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  var wrap=document.getElementById('ptable');
+  wrap.innerHTML='';
+  wrap.appendChild(tbl);
+}
+
+function renderCli(){var busca=(document.getElementById('buscacli')||{value:''}).value||'';var cls=getClis().filter(function(c){return!busca||c.nome.toLowerCase().indexOf(busca.toLowerCase())>=0;});document.getElementById('tcli').textContent=cls.length+' cliente'+(cls.length!==1?'s':'');document.getElementById('cgrid').innerHTML=cls.length?cls.map(function(c){return '<div class="cc"><div class="ca">'+ini(c.nome)+'</div><div class="ci"><div class="cn">'+c.nome+'</div>'+(c.doc?'<div style="font-size:12px;color:var(--text2);margin-top:2px;">📄 '+c.doc+'</div>':'')+(c.nasc?'<div style="font-size:12px;color:var(--text2);">🎂 '+dtBR(c.nasc)+'</div>':'')+'<div class="cm"><span>✈ '+c.qtd+' pacote'+(c.qtd!==1?'s':'')+'</span>'+c.dests.slice(0,2).map(function(d){return '<span>📍 '+d+'</span>';}).join('')+(c.dests.length>2?'<span>+'+(c.dests.length-2)+' dest.</span>':'')+'</div></div><button class="btn bs sm" onclick="verClienteDetalhe('+JSON.stringify(c.nome)+')">Ver pacotes</button></div>';}).join(''):'<div class="emp" style="grid-column:1/-1">Nenhum cliente encontrado</div>';}
+function verCliPacs(nome){var pkts=sortP(pacotes).filter(function(p){returnsafePax(p).some(function(px){return px.nome&&px.nome.toLowerCase()===nome.toLowerCase();});});document.getElementById('mtit').textContent='Pacotes — '+nome;document.getElementById('mcont').innerHTML=pkts.length?pkts.map(function(p){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);"><div><div style="font-weight:700;font-size:13px;">'+p.destino+'</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">'+dtBR(p.partida)+' → '+dtBR(p.retorno)+' · '+p.tipo+'</div><div style="margin-top:4px;">'+sbadge(p.status)+'</div></div><div style="text-align:right;"><div style="font-weight:700">'+moeda(p.valor)+'</div><button class="btn be sm" style="margin-top:5px;" onclick="closeModal();editPac(\''+p.id+'\')">✏️ Editar</button></div></div>';}).join('')+'<button class="btn bs" style="width:100%;margin-top:13px;" onclick="closeModal()">Fechar</button>':'<div class="emp">Nenhum pacote</div>';document.getElementById('modal').style.display='flex';}
+
+/* ── ALERTAS ── */
+function renderAlerts(){var al=pacotes.filter(hasAereo),nL=alertas.filter(function(a){return !a.lido;}).length;document.getElementById('amts').innerHTML='<div class="mt"><div class="mtl">Voos monitorados</div><div class="mtv">'+al.length+'</div></div><div class="mt"><div class="mtl">Alertas ativos</div><div class="mtv"'+(nL>0?' style="color:var(--red)"':'')+'>'+nL+'</div></div><div class="mt"><div class="mtl">Total alertas</div><div class="mtv">'+alertas.length+'</div></div><div class="mt"><div class="mtl">Lidos</div><div class="mtv">'+alertas.filter(function(a){return a.lido;}).length+'</div></div>';document.getElementById('vmonit').innerHTML=al.length?'<table><thead><tr><th>Passageiro</th><th>Destino</th><th>Partida</th><th>PNR ida</th><th>Voo ida</th><th>PNR volta</th><th>Cia</th><th>Status</th><th></th></tr></thead><tbody>'+al.map(function(p){var pA=alertas.filter(function(a){return a.pacoteId===p.id&&!a.lido;});return'<tr><td style="font-weight:700">'+pp(p)+'</td><td>'+p.destino+'</td><td>'+dtBR(p.partida)+'</td><td><span class="lz">'+(p.locIda||'—')+'</span></td><td><span class="lz">'+(p.vooIda||'—')+'</span></td><td><span class="lz">'+(p.locVolta||'—')+'</span></td><td style="font-size:11px">'+(p.cia||'—')+'</td><td>'+(pA.length?'<span class="bg bgr">'+pA.length+' alerta'+(pA.length>1?'s':'')+'</span>':'<span class="bg bgn">Normal</span>')+'</td><td><button class="btn bs sm" onclick="verVoo(\''+p.id+'\')">Detalhes</button><button class="btn bp sm" onclick="modalVerificarVoo(this.dataset.pid)" title="Verificar">&#128279; Verificar</button></td></tr>';}).join('')+'</tbody></table>':'<div class="emp">Nenhum pacote com voo</div>';var sel=document.getElementById('apac');sel.innerHTML='<option value="">Selecionar...</option>'+al.map(function(p){return'<option value="'+p.id+'">'+pp(p)+' — '+p.destino+'</option>';}).join('');document.getElementById('alist').innerHTML=alertas.map(function(a){return'<div class="ac '+a.tipo+'"'+(a.lido?' style="opacity:.5"':'')+'>'+
+'<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:5px;">'+
+'<div><div style="font-size:13px;font-weight:700;">'+TI[a.tipo]+' '+TL[a.tipo]+' — Voo <span class="lz">'+a.voo+'</span></div>'+
+'<div style="font-size:12px;color:var(--text2);margin-top:3px;">'+a.cliente+' · '+a.detalhe+'</div>'+
+(a.obs?'<div style="font-size:12px;color:var(--text2);">'+a.obs+'</div>':'')+
+'<div style="font-size:11px;color:var(--text3);margin-top:3px;">'+(a.dataStr||'')+'</div></div>'+
+'<div style="display:flex;gap:5px;align-items:center;"><span class="bg '+TB[a.tipo]+'">'+TL[a.tipo]+'</span>'+
+(!a.lido?'<button class="btn bs sm" onclick="markRead(\''+a.id+'\')">Marcar lido</button>':'<span style="font-size:11px;color:var(--text3)">✓ lido</span>')+
+'</div></div></div>';}).join('')||'<div class="emp">Nenhum alerta registrado</div>';}
+function updBadge(){var n=alertas.filter(function(a){return !a.lido;}).length,b=document.getElementById('abg');b.textContent=n;b.style.display=n>0?'inline':'none';}
+function fillVoo(){var id=document.getElementById('apac').value,p=pacotes.find(function(x){return x.id===id;});if(p&&p.vooIda)document.getElementById('avoo').value=p.vooIda;}
+function regAlert(){if(!db){toast('Firebase não conectado.','error');return;}var pid=document.getElementById('apac').value,voo=document.getElementById('avoo').value.trim().toUpperCase();if(!pid||!voo){toast('Selecione o pacote e informe o voo.','error');return;}var p=pacotes.find(function(x){return x.id===pid;});db.collection('alertas').add({pacoteId:pid,cliente:pp(p),voo:voo,tipo:document.getElementById('atipo').value,detalhe:document.getElementById('adet').value.trim(),obs:document.getElementById('aobs').value.trim(),dataStr:new Date().toLocaleString('pt-BR'),lido:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){document.getElementById('avoo').value='';document.getElementById('adet').value='';document.getElementById('aobs').value='';toast('✓ Alerta registrado!','success');}).catch(function(e){toast('Erro: '+e.message,'error');});}
+function simAlert(){if(!db){toast('Firebase não conectado.','error');return;}var al=pacotes.filter(hasAereo);if(!al.length){toast('Nenhum pacote com voo.','error');return;}var p=al[Math.floor(Math.random()*al.length)],tipos=['atraso','cancelamento','portao','antecipacao'],tipo=tipos[Math.floor(Math.random()*4)],det={atraso:'Atraso de '+(Math.floor(Math.random()*3)+1)+'h',cancelamento:'Voo cancelado',portao:'Portão '+String.fromCharCode(65+Math.floor(Math.random()*5))+Math.floor(Math.random()*20+1),antecipacao:'Partida adiantada '+(Math.floor(Math.random()*2)+1)+'h'};db.collection('alertas').add({pacoteId:p.id,cliente:pp(p),voo:p.vooIda||'XX0000',tipo:tipo,detalhe:det[tipo],obs:'Simulado',dataStr:new Date().toLocaleString('pt-BR'),lido:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){toast('⚡ Alerta simulado!','info');}).catch(function(e){toast('Erro: '+e.message,'error');});}
+function markRead(id){if(db)db.collection('alertas').doc(id).update({lido:true}).catch(function(e){console.error(e);});}
+function markAllRead(){if(!db)return;var batch=db.batch();alertas.filter(function(a){return !a.lido;}).forEach(function(a){batch.update(db.collection('alertas').doc(a.id),{lido:true});});batch.commit().then(function(){toast('Todos marcados como lidos.','info');});}
+function iaAnalise(){var pid=document.getElementById('apac').value,p=pacotes.find(function(x){return x.id===pid;});if(!p){toast('Selecione um pacote.','error');return;}var voo=document.getElementById('avoo').value.trim()||'não informado',tipo=document.getElementById('atipo').value,det=document.getElementById('adet').value.trim()||'sem detalhes',ea=p.extras?EK.filter(function(k){return p.extras[k]&&p.extras[k].ativo;}).map(function(k){return EL[k];}).join(', '):'nenhum';document.getElementById('iaout').style.display='block';document.getElementById('iatxt').innerHTML='<span style="color:var(--text3);font-style:italic;">Analisando...</span>';fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:'Especialista em viagens. Pacote: '+pp(p)+' — '+p.destino+'. Pass.: '+safePax(p).length+'. Tipo: '+p.tipo+'. Partida: '+p.partida+'. Voo: '+voo+' ('+(p.cia||'—')+').\nAlteração: '+TL[tipo]+' — '+det+'. Extras: '+ea+'.\n1)Gravidade 2)Ações(máx 3) 3)Impacto extras 4)Comunicar cliente(2 frases). Português, direto.'}]})}).then(function(r){return r.json();}).then(function(d){document.getElementById('iatxt').textContent=d.content?d.content.map(function(i){return i.text||'';}).join(''):'Sem resposta.';}).catch(function(){document.getElementById('iatxt').textContent='Erro ao conectar com a IA.';});}
+function verVoo(id){
+  var p=pacotes.find(function(x){return x.id===id;});if(!p)return;
+  var pA=alertas.filter(function(a){return a.pacoteId===id;});
+  document.getElementById('mtit').textContent='Voos — '+pp(p);
+  var mc=document.getElementById('mcont');
+  mc.innerHTML='';
+
+  function el(tag,css,html){var e=document.createElement(tag);if(css)e.style.cssText=css;if(html!==undefined)e.innerHTML=html;return e;}
+
+  // Segmentos
+  var segs=p.segmentos&&p.segmentos.length>0?p.segmentos:
+    [{pnr:p.locIda,voo:p.vooIda,cia:p.cia,origem:'',destino:'',data:p.partida,hora:p.horaPartida},
+     p.locVolta?{pnr:p.locVolta,voo:p.vooVolta,cia:p.cia,origem:'',destino:'',data:p.retorno,hora:''}:null
+    ].filter(Boolean);
+
+  var secTitle=el('div','font-size:13px;font-weight:700;margin-bottom:10px;','Segmentos de voo');
+  mc.appendChild(secTitle);
+
+  segs.forEach(function(s,i){
+    var card=el('div','background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;');
+    var top=el('div','display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;');
+    var left=el('div','');
+    var num=el('div','font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;','Segmento '+(i+1));
+    var rota=el('div','font-size:16px;font-weight:700;color:var(--text);',
+      (s.origem||'—')+' → '+(s.destino||'—'));
+    var det=el('div','font-size:12px;color:var(--text2);margin-top:3px;',
+      (s.cia||p.cia||'—')+' · Voo '+(s.voo||'—')+' · '+(s.data?dtBR(s.data):dtBR(p.partida))+(s.hora?' '+s.hora:''));
+    var pnrEl=el('div','font-size:11px;margin-top:4px;',
+      'PNR: <span style="font-family:DM Mono,monospace;font-weight:700;color:var(--accent);letter-spacing:.08em;">'+(s.pnr||'—')+'</span>');
+    left.appendChild(num);left.appendChild(rota);left.appendChild(det);left.appendChild(pnrEl);
+    top.appendChild(left);
+    card.appendChild(top);
+    mc.appendChild(card);
+  });
+
+  // Alertas
+  var divAl=el('div','margin-top:14px;');
+  divAl.appendChild(el('div','font-size:13px;font-weight:700;margin-bottom:9px;','Alertas'));
+  if(pA.length){
+    pA.forEach(function(a){
+      var ac=el('div','border-left:3px solid var(--amber);border-radius:var(--r);padding:10px 13px;margin-bottom:7px;background:#fff;border:1px solid var(--border);border-left-width:3px;');
+      ac.innerHTML='<div style="font-size:13px;font-weight:700;">'+TI[a.tipo]+' '+TL[a.tipo]+'</div>'+
+        '<div style="font-size:12px;color:var(--text2);">'+a.detalhe+' · '+(a.dataStr||'')+'</div>';
+      divAl.appendChild(ac);
+    });
+  } else {
+    divAl.appendChild(el('div','text-align:center;padding:14px;color:var(--text3);font-size:13px;','Nenhum alerta'));
+  }
+  mc.appendChild(divAl);
+
+  // Botões
+  var btns=el('div','display:flex;gap:7px;margin-top:14px;');
+  var b1=el('button','flex:1','✏️ Editar pacote');b1.className='btn be';
+  b1.onclick=function(){closeModal();editPac(id);};
+  var b2=el('button','flex:1','Fechar');b2.className='btn bs';
+  b2.onclick=function(){closeModal();};
+  btns.appendChild(b1);btns.appendChild(b2);
+  mc.appendChild(btns);
+
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+/* ── FATURAMENTO ── */
+function renderFat(){var ffst=(document.getElementById('ffst')||{value:''}).value||'',ffag=(document.getElementById('ffag')||{value:''}).value||'',ags=[],seen2={};pacotes.forEach(function(p){if(p.agente&&!seen2[p.agente]){seen2[p.agente]=1;ags.push(p.agente);}});var sel2=document.getElementById('ffag'),curA=sel2.value;sel2.innerHTML='<option value="">Todos os agentes</option>'+ags.map(function(a){return'<option'+(a===curA?' selected':'')+'>'+a+'</option>';}).join('');var lista=sortP(pacotes).filter(function(p){return(!ffst||p.status===ffst)&&(!ffag||p.agente===ffag)&&(anoSel===0||anoVenda(p)===anoSel);});var ativos=lista.filter(function(p){return p.status!=='Cancelado';}),total=ativos.reduce(function(a,p){return a+Number(p.valor||0)+excmValor(p);},0),cPac=ativos.reduce(function(a,p){return a+Number(p.comissaoVal||0);},0),cExt=ativos.reduce(function(a,p){return a+excm(p);},0),totalC=cPac+cExt,tCanc=lista.filter(function(p){return p.status==='Cancelado';}).reduce(function(a,p){return a+Number(p.valor||0)+excmValor(p);},0),tConf=lista.filter(function(p){return p.status==='Confirmado';}).reduce(function(a,p){return a+Number(p.valor||0)+excmValor(p);},0);document.getElementById('fmts').innerHTML='<div class="mt"><div class="mtl">Receita ativa '+(anoSel||'(todos)')+'</div><div class="mtv">'+moeda(total)+'</div></div><div class="mt"><div class="mtl">Comissão total</div><div class="mtv" style="color:var(--comm)">'+moeda(totalC)+'</div><div class="mts2">Pacotes: '+moeda(cPac)+' · Extras: '+moeda(cExt)+'</div></div><div class="mt"><div class="mtl">Confirmada</div><div class="mtv">'+moeda(tConf)+'</div></div><div class="mt"><div class="mtl">Cancelado</div><div class="mtv" style="color:var(--red)">'+moeda(tCanc)+'</div></div>';var agData=ags.map(function(ag){var pgs=ativos.filter(function(p){return p.agente===ag;});return{ag:ag,rec:pgs.reduce(function(a,p){return a+Number(p.valor||0);},0),cm:pgs.reduce(function(a,p){return a+Number(p.comissaoVal||0)+excm(p);},0),qt:pgs.length};}).sort(function(a,b){return b.cm-a.cm;});document.getElementById('fcomm').innerHTML='<div style="grid-column:1/-1;font-size:10px;font-weight:700;color:var(--comm);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;">Comissão por agente'+(anoSel?' — '+anoSel:' — todos')+'</div>'+(agData.length?agData.map(function(x){return'<div class="fi"><div class="fl">'+x.ag+' <span style="opacity:.6">('+x.qt+' pac.)</span></div><div class="fv">'+moeda(x.cm)+'</div><div class="fs2">sobre '+moeda(x.rec)+'</div></div>';}).join(''):'<div style="color:var(--comm);font-size:12px;grid-column:1/-1">Sem dados para este período</div>');var cores=['#2454A4','#2A7A4F','#8A4F0A','#C44020','#5B52C4','#B43060','#3D7A22'],tipos2=[],seenT={};lista.forEach(function(p){if(!seenT[p.tipo]){seenT[p.tipo]=1;tipos2.push(p.tipo);}});if(tc){tc.destroy();tc=null;}if(sc){sc.destroy();sc=null;}if(typeof Chart!=='undefined'){tc=new Chart(document.getElementById('tchart'),{type:'doughnut',data:{labels:tipos2.map(function(t){return t.length>22?t.slice(0,20)+'…':t;}),datasets:[{data:tipos2.map(function(t){return lista.filter(function(p){return p.tipo===t&&p.status!=='Cancelado';}).reduce(function(a,p){return a+Number(p.valor||0);},0);}),backgroundColor:cores,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10,family:'DM Sans'},padding:5}}}}});var sL=['Confirmado','Pendente','Em andamento','Cancelado'];sc=new Chart(document.getElementById('schart'),{type:'doughnut',data:{labels:sL,datasets:[{data:sL.map(function(s){return lista.filter(function(p){return p.status===s;}).length;}),backgroundColor:['#2A7A4F','#8A4F0A','#2454A4','#A02020'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10,family:'DM Sans'},padding:5}}}}});}document.getElementById('ftable').innerHTML='<table><thead><tr><th>Passageiro</th><th>Destino</th><th>Partida</th><th>Retorno</th><th>Pax</th><th>Agente</th><th>Tipo</th><th>Valor</th><th>Com. pacote</th><th>Com. extras</th><th>Total com.</th><th>Status</th><th></th></tr></thead><tbody>'+lista.map(function(p){var ec=excm(p),npx=safePax(p).length;return'<tr><td style="font-weight:700">'+pp(p)+(npx>1?' <span class="bg bgg">+'+(npx-1)+'</span>':'')+'</td><td>'+p.destino+'</td><td>'+dtBR(p.partida)+'</td><td>'+dtBR(p.retorno)+'</td><td>'+npx+'</td><td style="font-size:11px">'+(p.agente||'—')+'</td><td style="font-size:11px">'+p.tipo+'</td><td style="font-weight:700">'+moeda(p.valor)+'</td><td>'+(p.comissaoVal?'<span class="bgc">'+moeda(p.comissaoVal)+'</span><div class="cd2">'+(p.comissaoPct||0)+'%</div>':'<span style="color:var(--text3);font-size:11px;">—</span>')+'</td><td>'+(ec>0?'<span class="bgc">'+moeda(ec)+'</span>':'<span style="color:var(--text3);font-size:11px;">—</span>')+'</td><td><strong style="color:var(--comm)">'+moeda(Number(p.comissaoVal||0)+ec)+'</strong></td><td>'+sbadge(p.status)+'</td><td><button class="btn be sm" onclick="editPac(\''+p.id+'\')">✏️</button></td></tr>';}).join('')+'<tr style="background:var(--bg2);"><td colspan="7" style="font-weight:700;font-size:12px;">Totais'+(anoSel?' — '+anoSel:'')+'</td><td style="font-weight:700">'+moeda(total)+'</td><td><span class="bgc">'+moeda(cPac)+'</span></td><td><span class="bgc">'+moeda(cExt)+'</span></td><td><strong style="color:var(--comm)">'+moeda(totalC)+'</strong></td><td colspan="2"></td></tr></tbody></table>';}
+
+/* ── INIT ─────────────────────────────────────────────── */
+RAPIDAPI_KEY=localStorage.getItem('td_apikey')||'';
+document.getElementById('tdate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+toggleVoo();
+addPax();
+setTimeout(hideLoad,15000);
+
+// Carrega Firebase de forma encadeada e só inicia quando tudo estiver pronto
+
+(function(){
+  function loadScript(url, cb){
+    var s=document.createElement('script');
+    s.src=url;
+    s.onload=cb;
+    s.onerror=function(){
+      document.getElementById('lm').textContent='Erro ao carregar: '+url;
+      document.getElementById('sdd').className='sd of';
+      document.getElementById('smsg').textContent='Erro de rede';
+    };
+    document.head.appendChild(s);
+  }
+  // Cadeia: Chart.js → firebase-app → firebase-firestore → startListeners
+  loadScript('https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js', function(){
+    document.getElementById('lm').textContent='Carregando Firebase (1/2)...';
+    loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js', function(){
+      document.getElementById('lm').textContent='Carregando Firebase (2/2)...';
+      loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js', function(){
+        document.getElementById('lm').textContent='Iniciando...';
+        startListeners();
+      });
+    });
+  });
+})();
+
+</script>
+</body>
+</html>
